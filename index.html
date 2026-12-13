@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>График вахт KBL - KAZMINERALS BOZSHAKOL</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg-color: #121212;
+      --text-main: #ffffff;
+      --text-sub: #aaaaaa;
+      --card-bg: rgba(30, 30, 30, 0.85);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --input-bg: rgba(18, 18, 18, 0.8);
+      --btn-bg: rgba(42, 42, 42, 0.9);
+      --btn-border: #3d3d3d;
+      --day-cell-bg: #1a1a1a;
+      --day-cell-border: rgba(255, 255, 255, 0.08);
+      --off-bg: #161616;
+      --box-inner-bg: rgba(18, 18, 18, 0.8);
+      --check-icon-color: #69db7c;
+      --marquee-color: #ffe066;
+      --btn-lock-color: #69db7c;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root:not(.dark-theme) {
+        --bg-color: #eef2f5;
+        --text-main: #1f2937;
+        --text-sub: #4b5563;
+        --card-bg: rgba(255, 255, 255, 0.88);
+        --card-border: rgba(0, 0, 0, 0.12);
+        --input-bg: rgba(255, 255, 255, 0.95);
+        --btn-bg: rgba(255, 255, 255, 0.9);
+        --btn-border: #cbd5e1;
+        --day-cell-bg: #ffffff;
+        --day-cell-border: rgba(0, 0, 0, 0.1);
+        --off-bg: #e2e8f0;
+        --box-inner-bg: rgba(241, 245, 249, 0.9);
+        --check-icon-color: #2e7d32;
+        --marquee-color: #d97706;
+        --btn-lock-color: #2e7d32;
+      }
+    }
+
+    body.light-theme {
+      --bg-color: #eef2f5;
+      --text-main: #1f2937;
+      --text-sub: #4b5563;
+      --card-bg: rgba(255, 255, 255, 0.88);
+      --card-border: rgba(0, 0, 0, 0.12);
+      --input-bg: rgba(255, 255, 255, 0.95);
+      --btn-bg: rgba(255, 255, 255, 0.9);
+      --btn-border: #cbd5e1;
+      --day-cell-bg: #ffffff;
+      --day-cell-border: rgba(0, 0, 0, 0.1);
+      --off-bg: #e2e8f0;
+      --box-inner-bg: rgba(241, 245, 249, 0.9);
+      --check-icon-color: #2e7d32;
+      --marquee-color: #d97706;
+      --btn-lock-color: #2e7d32;
+    }
+
+    body.dark-theme {
+      --bg-color: #121212;
+      --text-main: #ffffff;
+      --text-sub: #aaaaaa;
+      --card-bg: rgba(30, 30, 30, 0.85);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --input-bg: rgba(18, 18, 18, 0.8);
+      --btn-bg: rgba(42, 42, 42, 0.9);
+      --btn-border: #3d3d3d;
+      --day-cell-bg: #1a1a1a;
+      --day-cell-border: rgba(255, 255, 255, 0.08);
+      --off-bg: #161616;
+      --box-inner-bg: rgba(18, 18, 18, 0.8);
+      --check-icon-color: #69db7c;
+      --marquee-color: #ffe066;
+      --btn-lock-color: #69db7c;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 0; }
+    
+    body { 
+      background-color: var(--bg-color); 
+      color: var(--text-main); 
+      padding: 16px; 
+      padding-bottom: 24px; 
+      min-height: 100vh;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    .header { text-align: center; margin-bottom: 16px; }
+    .header h1 { font-size: 18px; color: var(--text-main); margin-bottom: 2px; }
+    .header .subtitle { font-size: 12px; color: #1976d2; font-weight: bold; letter-spacing: 0.5px; }
+    
+    .controls { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    
+    .top-controls { display: flex; gap: 6px; align-items: center; }
+    .top-controls select { flex: 1; height: 36px; padding: 0 8px; }
+
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      background: var(--btn-bg);
+      border: 1px solid var(--btn-border);
+      color: var(--text-main);
+      border-radius: 6px;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .shift-select { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    
+    .btn-shift, select { 
+      padding: 8px 4px; 
+      background: var(--btn-bg); 
+      border: 1px solid var(--btn-border); 
+      color: var(--text-main); 
+      border-radius: 6px; 
+      font-weight: bold; 
+      font-size: 12px; 
+      cursor: pointer; 
+      backdrop-filter: blur(4px); 
+      text-align: center;
+      transition: all 0.2s;
+    }
+    .btn-shift { color: var(--text-sub); }
+    .btn-shift.active { background: #1976d2; color: #fff; border-color: #4dabf7; }
+
+    .btn-icon.unlocked { background: rgba(76, 175, 80, 0.25); color: var(--btn-lock-color); border-color: #4caf50; }
+    .btn-icon.locked { color: var(--text-sub); }
+
+    button:disabled, select:disabled, textarea:disabled {
+      opacity: 0.5 !important;
+      cursor: not-allowed !important;
+    }
+
+    .month-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; background: var(--card-bg); padding: 10px; border-radius: 10px; backdrop-filter: blur(6px); border: 1px solid var(--card-border); }
+    .month-nav button { background: none; border: none; color: #1976d2; font-size: 18px; font-weight: bold; padding: 0 10px; cursor: pointer; }
+    
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .calendar-grid.is-locked .day-cell { cursor: default; }
+    .weekday { font-size: 10px; color: var(--text-sub); text-align: center; padding-bottom: 4px; font-weight: bold; }
+
+    .day-cell { 
+      position: relative; 
+      border-radius: 6px; 
+      padding: 4px; 
+      min-height: 44px; 
+      display: flex; 
+      flex-direction: column; 
+      justify-content: center; 
+      align-items: center; 
+      background-color: var(--day-cell-bg);
+      border: 1px solid var(--day-cell-border); 
+      cursor: pointer; 
+      user-select: none; 
+      overflow: hidden;
+    }
+
+    .day-num { font-size: 13px; font-weight: bold; color: var(--text-main); }
+    .day-badge { font-size: 8px; border-radius: 3px; padding: 1px 3px; margin-top: 2px; width: 100%; text-align: center; }
+
+    .check-icon { position: absolute; top: 1px; right: 3px; font-size: 10px; font-weight: bold; color: var(--check-icon-color); display: none; z-index: 2; }
+    .holiday-icon { position: absolute; top: 1px; left: 3px; font-size: 9px; color: #e53935; font-weight: bold; z-index: 2; }
+    .is-checked { border-color: #4caf50 !important; }
+    .is-checked .check-icon { display: block; }
+    .is-holiday-cell { border-top: 2px solid #e53935; }
+
+    .shift-R { background-color: rgba(229, 57, 53, 0.18); border-color: #e53935; } .shift-R .day-badge { background: #e53935; color: #fff; }
+    .shift-D { background-color: rgba(253, 216, 53, 0.18); border-color: #fbc02d; } .shift-D .day-badge { background: #fbc02d; color: #000; font-weight: bold; }
+    .shift-N { background-color: rgba(30, 136, 229, 0.18); border-color: #1e88e5; } .shift-N .day-badge { background: #1e88e5; color: #fff; }
+    .shift-N8 { background-color: rgba(76, 175, 80, 0.18); border-color: #4caf50; } .shift-N8 .day-badge { background: #4caf50; color: #fff; }
+    .shift-OFF { background-color: var(--off-bg); opacity: 0.7; }
+
+    .shift-EXTRA_D { background-color: rgba(255, 146, 43, 0.25) !important; border-color: #ff922b !important; }
+    .shift-EXTRA_D .day-badge { background: #ff922b; color: #000; font-weight: bold; }
+    .shift-EXTRA_N { background-color: rgba(190, 75, 219, 0.25) !important; border-color: #be4bdb !important; }
+    .shift-EXTRA_N .day-badge { background: #be4bdb; color: #fff; font-weight: bold; }
+
+    .stats-card, .notes-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 12px; margin-top: 12px; backdrop-filter: blur(6px); }
+    .stats-card h3, .notes-card h3 { font-size: 12px; color: #1976d2; margin-bottom: 8px; text-align: center; text-transform: uppercase; letter-spacing: 0.5px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 8px; }
+    .stat-box { background: var(--box-inner-bg); padding: 8px 4px; border-radius: 6px; text-align: center; border: 1px solid var(--card-border); display: flex; flex-direction: column; justify-content: center; align-items: center; }
+    .stat-val { font-size: 13px; font-weight: bold; margin-top: 2px; }
+    .stat-lbl { font-size: 9px; color: var(--text-sub); }
+
+    .logo-container { background: var(--box-inner-bg); padding: 6px; border-radius: 6px; border: 1px solid var(--card-border); text-align: center; display: flex; justify-content: center; align-items: center; }
+
+    textarea { width: 100%; height: 70px; background: var(--box-inner-bg); border: 1px solid var(--card-border); border-radius: 6px; color: var(--text-main); padding: 8px; font-size: 12px; resize: none; outline: none; }
+    textarea:focus { border-color: #1976d2; }
+
+    .marquee-card { background: var(--card-bg); border: 1px solid #ff922b; border-radius: 10px; padding: 8px 12px; margin-top: 12px; overflow: hidden; white-space: nowrap; backdrop-filter: blur(6px); }
+    .marquee-content { display: inline-block; color: var(--marquee-color); font-size: 12px; font-weight: bold; animation: marqueeAnim 18s linear infinite; }
+
+    @keyframes marqueeAnim {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>График вахт KBL</h1>
+    <div class="subtitle">KAZMINERALS BOZSHAKOL</div>
+  </div>
+
+  <div class="controls">
+    <div class="top-controls">
+      <select id="yearSelect" onchange="renderCalendar()">
+        <option value="2026">2026</option>
+        <option value="2027">2027</option>
+        <option value="2028">2028</option>
+      </select>
+      <button id="lockBtn" class="btn-icon" onclick="toggleLock()" title="Блокировка">🔓</button>
+      <button id="themeBtn" class="btn-icon" onclick="toggleTheme()" title="Переключить тему">🌙</button>
+    </div>
+
+    <div class="shift-select" id="shiftContainer">
+      <button class="btn-shift" onclick="setShift(1)">В1</button>
+      <button class="btn-shift" onclick="setShift(2)">В2</button>
+      <button class="btn-shift" onclick="setShift(3)">В3</button>
+      <button class="btn-shift" onclick="setShift(4)">В4</button>
+    </div>
+  </div>
+
+  <div class="month-nav">
+    <button id="prevMonthBtn" onclick="changeMonth(-1)">&lt;</button>
+    <div id="monthTitle" style="font-weight:bold">Январь</div>
+    <button id="nextMonthBtn" onclick="changeMonth(1)">&gt;</button>
+  </div>
+
+  <div class="calendar-grid" id="calendar"></div>
+
+  <div class="stats-card">
+    <h3>Учёт времени</h3>
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-lbl">Норма (фикс)</div>
+        <div class="stat-val" id="normHours" style="color: #2e7d32;">0 ч</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-lbl">Отработано (факт)</div>
+        <div class="stat-val" id="workedHours" style="color: #1976d2;">0 ч</div>
+      </div>
+    </div>
+
+    <div class="logo-container">
+      <svg viewBox="0 0 300 90" width="100%" height="32" style="vertical-align: middle;">
+        <defs>
+          <linearGradient id="yellowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffe066"/>
+            <stop offset="100%" stop-color="#f59f00"/>
+          </linearGradient>
+          <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#339af0"/>
+            <stop offset="100%" stop-color="#1864ab"/>
+          </linearGradient>
+        </defs>
+        <text x="0" y="50" font-family="'Segoe UI', Roboto, sans-serif" font-weight="800" font-size="44" fill="#1976d2" letter-spacing="1">KAZ</text>
+        <text x="2" y="75" font-family="'Segoe UI', Roboto, sans-serif" font-weight="500" font-size="15" fill="#888888" letter-spacing="9">MINERALS</text>
+        <polygon points="175,8 290,12 210,32 140,48" fill="url(#yellowGrad)"/>
+        <polygon points="190,20 290,12 210,32" fill="#e69500" opacity="0.8"/>
+        <polygon points="210,28 265,85 135,68" fill="url(#blueGrad)"/>
+        <polygon points="210,28 265,85 180,40" fill="#00588a" opacity="0.7"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="notes-card">
+    <h3>Заметки на месяц</h3>
+    <textarea id="monthNotes" placeholder="Введи заметки (подмены, ТО, напоминания)..." oninput="saveNotes()"></textarea>
+  </div>
+
+  <div class="marquee-card">
+    <div class="marquee-content" id="holidayMarquee">⚙️ KAZ Minerals Bozshakol — Лёгкой и безопасной вахты!</div>
+  </div>
+
+  <script>
+    let currentShift = parseInt(localStorage.getItem('current_shift')) || 1;
+    let currentMonth = new Date().getMonth();
+    let currentYear = new Date().getFullYear();
+    let isLocked = localStorage.getItem('shift_locked') === 'true';
+
+    const refDate = new Date(2026, 0, 21);
+    const shiftOffsets = { 1: 0, 2: 7, 3: 14, 4: 21 };
+
+    const rkHolidays = {
+      "0-1": "Новый год", "0-2": "Новый год", "0-7": "Рождество Христово",
+      "2-8": "Международный женский день (8 Марта)", 
+      "2-21": "Наурыз мейрамы", "2-22": "Наурыз мейрамы", "2-23": "Наурыз мейрамы",
+      "4-1": "Праздник единства народа Казахстана", "4-7": "День защитника Отечества", "4-9": "День Победы", "4-27": "Курбан-айт",
+      "6-6": "День Столицы",
+      "7-30": "День Конституции Республики Казахстан",
+      "9-25": "День Республики",
+      "11-16": "День Независимости Казахстана"
+    };
+
+    const officialNorms2026 = {
+      1: [181, 154, 187, 171, 154, 154, 154, 154, 154, 187, 176, 181],
+      2: [187, 154, 187, 170, 187, 176, 171, 154, 154, 154, 154, 165],
+      3: [154, 154, 154, 165, 187, 176, 181, 187, 176, 160, 154, 154],
+      4: [160, 154, 154, 154, 154, 154, 176, 187, 176, 181, 176, 182]
+    };
+
+    const officialNorms2027 = {
+      1: [187, 154, 187, 159, 154, 154, 154, 154, 165, 187, 176, 182],
+      2: [187, 154, 187, 171, 187, 176, 159, 154, 154, 154, 154, 171],
+      3: [154, 154, 154, 171, 187, 176, 182, 187, 170, 154, 154, 154],
+      4: [154, 154, 154, 154, 154, 154, 171, 187, 171, 187, 176, 170]
+    };
+
+    function initTheme() {
+      const savedTheme = localStorage.getItem('app_theme');
+      if (savedTheme === 'light') {
+        document.body.classList.add('light-theme');
+        document.body.classList.remove('dark-theme');
+      } else if (savedTheme === 'dark') {
+        document.body.classList.add('dark-theme');
+        document.body.classList.remove('light-theme');
+      }
+      updateThemeIcon();
+    }
+
+    function toggleTheme() {
+      if (isLocked) return;
+      
+      const isLight = document.body.classList.contains('light-theme') || 
+                      (!document.body.classList.contains('dark-theme') && window.matchMedia('(prefers-color-scheme: light)').matches);
+      
+      if (isLight) {
+        document.body.classList.add('dark-theme');
+        document.body.classList.remove('light-theme');
+        localStorage.setItem('app_theme', 'dark');
+      } else {
+        document.body.classList.add('light-theme');
+        document.body.classList.remove('dark-theme');
+        localStorage.setItem('app_theme', 'light');
+      }
+      updateThemeIcon();
+    }
+
+    function updateThemeIcon() {
+      const themeBtn = document.getElementById('themeBtn');
+      const isLight = document.body.classList.contains('light-theme') || 
+                      (!document.body.classList.contains('dark-theme') && window.matchMedia('(prefers-color-scheme: light)').matches);
+      themeBtn.innerText = isLight ? '☀️' : '🌙';
+    }
+
+    function toggleLock() {
+      isLocked = !isLocked;
+      localStorage.setItem('shift_locked', isLocked.toString());
+      updateLockUI();
+    }
+
+    function updateLockUI() {
+      const lockBtn = document.getElementById('lockBtn');
+      const themeBtn = document.getElementById('themeBtn');
+      const yearSelect = document.getElementById('yearSelect');
+      const calendarEl = document.getElementById('calendar');
+      const notesEl = document.getElementById('monthNotes');
+      const shiftBtns = document.querySelectorAll('.btn-shift');
+
+      if (isLocked) {
+        lockBtn.innerText = '🔒';
+        lockBtn.classList.add('locked');
+        lockBtn.classList.remove('unlocked');
+        calendarEl.classList.add('is-locked');
+        
+        notesEl.disabled = true;
+        themeBtn.disabled = true;
+        yearSelect.disabled = true;
+        shiftBtns.forEach(btn => btn.disabled = true);
+      } else {
+        lockBtn.innerText = '🔓';
+        lockBtn.classList.remove('locked');
+        lockBtn.classList.add('unlocked');
+        calendarEl.classList.remove('is-locked');
+        
+        notesEl.disabled = false;
+        themeBtn.disabled = false;
+        yearSelect.disabled = false;
+        shiftBtns.forEach(btn => btn.disabled = false);
+      }
+    }
+
+    function getCycleData(shiftNum, date) {
+      const diffDays = Math.floor((date - refDate) / (1000 * 3600 * 24));
+      const adjustedDiff = diffDays - shiftOffsets[shiftNum];
+      const cycleIndex = Math.floor(adjustedDiff / 28);
+      const pos = ((adjustedDiff % 28) + 28) % 28;
+
+      const isEarlyCurrent = localStorage.getItem(`early_${shiftNum}_${cycleIndex}`) === 'true';
+      const isExtendedCurrent = localStorage.getItem(`ext_${shiftNum}_${cycleIndex}`) === 'true';
+      const isEarlyNext = localStorage.getItem(`early_${shiftNum}_${cycleIndex + 1}`) === 'true';
+
+      return { diffDays, cycleIndex, pos, isEarlyCurrent, isExtendedCurrent, isEarlyNext };
+    }
+
+    function handleDayClick(day) {
+      if (isLocked) return;
+
+      const date = new Date(currentYear, currentMonth, day);
+      date.setHours(0,0,0,0);
+      const { cycleIndex, pos, isEarlyCurrent, isExtendedCurrent, isEarlyNext } = getCycleData(currentShift, date);
+
+      if ((pos === 15 && !isExtendedCurrent) || (pos === 22 && isExtendedCurrent)) {
+        localStorage.setItem(`ext_${currentShift}_${cycleIndex}`, (!isExtendedCurrent).toString());
+        renderCalendar();
+        return;
+      }
+
+      if (pos === 0 && !isEarlyCurrent) {
+        localStorage.setItem(`early_${currentShift}_${cycleIndex}`, 'true');
+        renderCalendar();
+        return;
+      }
+      if (pos === 21 && isEarlyNext) {
+        localStorage.setItem(`early_${currentShift}_${cycleIndex + 1}`, 'false');
+        renderCalendar();
+        return;
+      }
+
+      const otKey = `shift_ot_${currentShift}_${currentYear}_${currentMonth}_${day}`;
+      const checkKey = `shift_check_${currentShift}_${currentYear}_${currentMonth}_${day}`;
+      const isWorkDay = (pos >= 1 && pos <= 14);
+
+      if (isWorkDay) {
+        const realNow = new Date();
+        const today = new Date(realNow.getFullYear(), realNow.getMonth(), realNow.getDate());
+        
+        let defaultCheck = false;
+        if (date < today) {
+          defaultCheck = true;
+        } else if (date.getTime() === today.getTime()) {
+          defaultCheck = realNow.getHours() >= 19;
+        }
+
+        const savedCheck = localStorage.getItem(checkKey);
+        let currentCheck = (savedCheck !== null) ? (savedCheck === 'true') : defaultCheck;
+        localStorage.setItem(checkKey, (!currentCheck).toString());
+      } else {
+        const currentOT = localStorage.getItem(otKey);
+        if (!currentOT) localStorage.setItem(otKey, 'EXTRA_D');
+        else if (currentOT === 'EXTRA_D') localStorage.setItem(otKey, 'EXTRA_N');
+        else localStorage.removeItem(otKey);
+      }
+
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      currentYear = parseInt(document.getElementById('yearSelect').value);
+      
+      document.querySelectorAll('.btn-shift').forEach((btn, idx) => btn.classList.toggle('active', idx === currentShift - 1));
+
+      const calendarEl = document.getElementById('calendar');
+      calendarEl.innerHTML = '';
+      
+      const months = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
+      document.getElementById('monthTitle').innerText = `${months[currentMonth]} ${currentYear}`;
+
+      const firstDay = new Date(currentYear, currentMonth, 1);
+      const lastDay = new Date(currentYear, currentMonth + 1, 0);
+
+      ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"].forEach(d => calendarEl.innerHTML += `<div class="weekday">${d}</div>`);
+      
+      let startDay = firstDay.getDay() - 1;
+      if (startDay === -1) startDay = 6;
+      for (let i = 0; i < startDay; i++) calendarEl.innerHTML += `<div></div>`;
+
+      let completedWorkShifts = 0;
+      let extraShifts = 0;
+      let monthHolidaysList = [];
+
+      const realNow = new Date();
+      const today = new Date(realNow.getFullYear(), realNow.getMonth(), realNow.getDate());
+
+      for (let d = 1; d <= lastDay.getDate(); d++) {
+        const date = new Date(currentYear, currentMonth, d);
+        date.setHours(0,0,0,0);
+
+        const { pos, isEarlyCurrent, isExtendedCurrent, isEarlyNext } = getCycleData(currentShift, date);
+
+        let status = 'OFF';
+        let label = '';
+
+        if (isExtendedCurrent) {
+          if (pos === 0) { status = 'R'; label = 'Заезд'; }
+          else if (pos >= 1 && pos <= 7) { status = 'D'; label = 'День'; }
+          else if (pos >= 8 && pos <= 14) { status = 'N'; label = 'Ночь'; }
+          else if (pos >= 15 && pos <= 21) { status = 'EXTRA_N'; label = '+Доп Ночь'; }
+          else if (pos === 22) { status = 'N8'; label = 'Выезд'; }
+        } else {
+          if (pos === 0) { status = 'R'; label = 'Заезд'; }
+          else if (pos >= 1 && pos <= 7) { status = 'D'; label = 'День'; }
+          else if (pos >= 8 && pos <= 14) { status = 'N'; label = 'Ночь'; }
+          else if (pos === 15) { status = 'N8'; label = 'Выезд'; }
+        }
+
+        if (isEarlyCurrent && pos === 0) {
+          status = 'EXTRA_D';
+          label = '+Доп День';
+        }
+        if (isEarlyNext) {
+          if (pos === 21) { status = 'R'; label = 'Заезд'; }
+          else if (pos >= 22 && pos <= 27) { status = 'EXTRA_D'; label = '+Доп День'; }
+        }
+
+        const otKey = `shift_ot_${currentShift}_${currentYear}_${currentMonth}_${d}`;
+        const manualOT = localStorage.getItem(otKey);
+        if (manualOT && status === 'OFF') {
+          status = manualOT;
+          label = (manualOT === 'EXTRA_D') ? '+Доп День' : '+Доп Ночь';
+        }
+
+        const isWorkDay = (status === 'D' || status === 'N');
+        const isExtraDay = (status === 'EXTRA_D' || status === 'EXTRA_N');
+
+        let defaultCheck = false;
+        if (date < today) {
+          defaultCheck = true;
+        } else if (date.getTime() === today.getTime()) {
+          defaultCheck = realNow.getHours() >= 19;
+        }
+
+        let isChecked = false;
+        const checkKey = `shift_check_${currentShift}_${currentYear}_${currentMonth}_${d}`;
+        const savedCheck = localStorage.getItem(checkKey);
+
+        if (isExtraDay) {
+          isChecked = (savedCheck !== null) ? (savedCheck === 'true') : defaultCheck;
+          if (isChecked) extraShifts++;
+        } else if (isWorkDay) {
+          isChecked = (savedCheck !== null) ? (savedCheck === 'true') : defaultCheck;
+          if (isChecked) completedWorkShifts++;
+        }
+
+        const holidayName = rkHolidays[`${currentMonth}-${d}`];
+        const isHoliday = !!holidayName;
+        if (isHoliday && !monthHolidaysList.includes(`${d} ${months[currentMonth].toLowerCase().slice(0, 3)} — ${holidayName}`)) {
+          monthHolidaysList.push(`${d} ${months[currentMonth].toLowerCase().slice(0, 3)} — ${holidayName}`);
+        }
+
+        calendarEl.innerHTML += `<div class="day-cell shift-${status} ${isChecked ? 'is-checked' : ''} ${isHoliday ? 'is-holiday-cell' : ''}" title="${isHoliday ? holidayName : ''}" onclick="handleDayClick(${d})">
+          ${isHoliday ? `<span class="holiday-icon">★</span>` : ''}
+          <span class="check-icon">✓</span>
+          <span class="day-num">${d}</span>
+          ${label ? `<span class="day-badge">${label}</span>` : ''}
+        </div>`;
+      }
+
+      const marqueeEl = document.getElementById('holidayMarquee');
+      if (monthHolidaysList.length > 0) {
+        marqueeEl.innerText = `🎉 Праздники в этом месяце: ${monthHolidaysList.join(' | ')}! С праздником! 🎉`;
+      } else {
+        marqueeEl.innerText = `⚙️ KAZ Minerals Bozshakol — Лёгкой и безопасной вахты!`;
+      }
+
+      let monthNorm = null;
+      if (currentYear === 2026) {
+        monthNorm = officialNorms2026[currentShift][currentMonth];
+      } else if (currentYear === 2027) {
+        monthNorm = officialNorms2027[currentShift][currentMonth];
+      }
+
+      const totalWorkedHours = (completedWorkShifts + extraShifts) * 11;
+
+      document.getElementById('normHours').innerText = monthNorm !== null ? (monthNorm + ' ч') : '—';
+      document.getElementById('workedHours').innerText = totalWorkedHours + ' ч';
+
+      loadNotes();
+      updateLockUI();
+    }
+
+    function loadNotes() {
+      const notesKey = `shift_notes_${currentShift}_${currentYear}_${currentMonth}`;
+      document.getElementById('monthNotes').value = localStorage.getItem(notesKey) || '';
+    }
+
+    function saveNotes() {
+      if (isLocked) return;
+      const notesKey = `shift_notes_${currentShift}_${currentYear}_${currentMonth}`;
+      localStorage.setItem(notesKey, document.getElementById('monthNotes').value);
+    }
+
+    function setShift(num) {
+      if (isLocked) return;
+      currentShift = num;
+      localStorage.setItem('current_shift', num.toString());
+      renderCalendar();
+    }
+
+    function changeMonth(delta) {
+      currentMonth += delta;
+      if (currentMonth < 0) { currentMonth = 11; currentYear--; document.getElementById('yearSelect').value = currentYear; }
+      else if (currentMonth > 11) { currentMonth = 0; currentYear++; document.getElementById('yearSelect').value = currentYear; }
+      renderCalendar();
+    }
+
+    initTheme();
+    renderCalendar();
+  </script>
+</body>
+</html>
